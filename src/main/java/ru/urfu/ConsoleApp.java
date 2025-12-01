@@ -6,7 +6,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import ru.urfu.document.command.CommandService;
 
-import java.nio.file.Path;
 import java.util.Scanner;
 
 /**
@@ -23,9 +22,6 @@ import java.util.Scanner;
  */
 @SpringBootApplication
 public class ConsoleApp implements CommandLineRunner {
-
-    public static final Path OUTPUT_DIR = Path.of(System.getProperty("user.home"), "lessonSOLID");
-
     private final Scanner scanner = new Scanner(System.in);
     private final CommandService commandService;
 

@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Scanner;
 
-import static ru.urfu.ConsoleApp.OUTPUT_DIR;
+
 
 /**
  * Команда экспорта документа. Теперь делегирует логику экспорта в {@link ru.urfu.export.ExportService}.
@@ -26,6 +26,8 @@ import static ru.urfu.ConsoleApp.OUTPUT_DIR;
  */
 @Service
 public class ExportCommand implements DocumentCommand {
+    public static final Path OUTPUT_DIR = Path.of(System.getProperty("user.home"), "lessonSOLID");
+
     private final DocumentService documentService;
     private final ExportService exportService;
 
