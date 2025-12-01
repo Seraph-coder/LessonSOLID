@@ -1,25 +1,40 @@
 package ru.urfu.document;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
- * Сервис для управления документами. Позволяет импортировать файлы
- *  и хранит документы в оперативной памяти.
+ * Сервис для управления документами. Делегирует хранение DocumentRepository.
+ * Плюсы:
+ * - SRP: класс отвечает только за логику управления документами
+ * - OCP: можно менять реализацию репозитория без изменений в сервисе
+ * - Encapsulation: логика управления документами инкапсулирована внутри класса
+ * - Testability: можно мокать репозиторий при тестировании сервиса
+ * - Дополнительный уровень абстракции, который может усложнить понимание кода.
+ * Выбор реализации зависит от требований приложения и контекста использования, я посчитал,
+ * что в данном случае плюсы перевешивают минусы.
  */
 @Service
 public class DocumentService {
 
-    private final List<Document> documents = new ArrayList<>();
+    private final DocumentRepository repository;
+
+    @Autowired
+    public DocumentService(DocumentRepository repository) {
+        Objects.requireNonNull(repository, "repository не может быть null");
+        this.repository = repository;
+    }
 
     /**
      * Импортирует текстовый файл и добавляет его как документ в память.
      *
-     * @param pathStr путь к txt файлу
      * @throws IOException если файл не найден или не удаётся прочитать
      */
     public void importTxt(String pathStr) throws IOException {
@@ -30,7 +45,7 @@ public class DocumentService {
         }
 
         String content = Files.readString(path);
-        documents.add(new Document(path.getFileName().toString(), content));
+        repository.save(new Document(path.getFileName().toString(), content));
         System.out.println("Документ импортирован: " + path.getFileName());
     }
 
@@ -38,30 +53,20 @@ public class DocumentService {
      * Возвращает список всех импортированных документов.
      */
     public List<Document> list() {
-        return Collections.unmodifiableList(documents);
+        return repository.findAll();
     }
 
     /**
      * Возвращает документ по индексу.
-     *
-     * @param index индекс документа
-     * @return Optional с документом или пустой Optional, если индекс неверен
      */
     public Optional<Document> getDocument(int index) {
-        if (index < 0 || index >= documents.size()) {
-            return Optional.empty();
-        }
-        return Optional.of(documents.get(index));
+        return repository.findByIndex(index);
     }
 
     /**
-     * Создаёт документ по имени и содержимому и сохраняет его в памяти.
-     *
-     * @param name имя документа
-     * @param content текстовое содержимое документа
+     * Создаёт документ по имени и содержимому и сохраняет его в репозиторий.
      */
     public void createDocument(String name, String content) {
-        documents.add(new Document(name, content));
+        repository.save(new Document(name, content));
     }
-
 }
